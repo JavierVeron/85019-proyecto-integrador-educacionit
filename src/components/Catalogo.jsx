@@ -1,14 +1,15 @@
-import { useEffect, useState } from "react"
-import productosJSON from "../assets/productos.json"
-import Card from "./Card"
+import { useContext, useEffect, useState } from "react"
 import { useParams } from "react-router-dom";
+import { CartContext } from "./Context/CartContext";
+import Card from "./Card"
 
 const Catalogo = () => {
-    const [items, setItems] = useState(productosJSON);
+    const {productos} = useContext(CartContext);
+    const [items, setItems] = useState([]);
     const {categoria} = useParams();
 
     useEffect(() => {
-        setItems(categoria ? productosJSON.filter(item => item.categoria == categoria) : productosJSON);
+        setItems(categoria ? productos.filter(item => item.categoria == categoria) : productos);
     }, [categoria])
 
     if (items.length == 0) {
