@@ -1,7 +1,8 @@
+import { useContext } from "react";
+import { CartContext } from "./Context/CartContext";
+
 const Card = ({item}) => {
-    const agregarProductoAlCarrito = (id) => {
-        console.log("El Producto #" + id + " se agregó al Carrito!");
-    }
+    const {agregarProductoAlCarrito} = useContext(CartContext);
     
     return (
         <div className="col-md-3 mb-4">

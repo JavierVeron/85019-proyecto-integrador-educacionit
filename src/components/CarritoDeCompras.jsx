@@ -1,17 +1,20 @@
+import { useContext } from "react";
 import productos from "../assets/productos.json"
+import { CartContext } from "./Context/CartContext";
+import { Link } from "react-router-dom";
 
 const CarritoDeCompras = () => {
-    const carrito = [productos[0], productos[3]];
-    //const carrito = [];
+    const {carrito, vaciarCarrito, eliminarProductoDelCarrito, totalProductosCarrito, sumaProductosCarrito, incrementarItem, decrementarItem} = useContext(CartContext);
 
-    if (carrito.length == 0) {
+    if (totalProductosCarrito() == 0) {
         return (
             <div className="container my-5">
                 <div className="row">
-                    <div className="col text-center">
-                        <div className="alert alert-danger" role="alert">
-                            <h3 className="fw-bold">Carrito Vacío!</h3>
-                        </div>
+                    <div className="col">
+                        <h1 className="fw-bold mb-5">Mi carrito</h1>
+                        <h3 className="fw-bold">Su carrito está vacio!</h3>
+                        <p className="fw-light">Para seguir comprando, navegar por las categorías en el sitio, o busque su producto.</p>
+                        <p><Link to={"/productos"} className="btn btnColorVioleta">ELEGIR PRODUCTOS</Link></p>
                     </div>
                 </div>
             </div>
@@ -31,7 +34,7 @@ const CarritoDeCompras = () => {
                                 <th scope="col" className="text-center">Precio U.</th>
                                 <th scope="col" className="text-center">Cantidad</th>
                                 <th scope="col" className="text-center">Precio</th>
-                                <th scope="col" className="text-center"></th>
+                                <th scope="col" className="text-end"><button className="btn bg-secondary-subtle colorVioleta btn-sm" onClick={vaciarCarrito}>Vaciar Carrito</button></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -41,13 +44,18 @@ const CarritoDeCompras = () => {
                                         <td><img src={item.foto} alt={item.nombre} width={80} /></td>
                                         <td className="align-middle">{item.nombre}</td>
                                         <td className="align-middle text-center">{item.marca}</td>
-                                        <td className="align-middle text-center">{item.precio}</td>
-                                        <td className="align-middle text-center">1</td>
-                                        <td className="align-middle text-center">{item.precio}</td>
-                                        <td className="align-middle text-end"><button className="btn bg-secondary-subtle colorVioleta btn-sm">Eliminar</button></td>
+                                        <td className="align-middle text-center">${item.precio}</td>
+                                        <td className="align-middle text-center"><button className="btn bg-secondary-subtle colorVioleta btn-sm mx-1" onClick={() => {decrementarItem(item.id)}}>-</button>{item.cantidad}<button className="btn bg-secondary-subtle colorVioleta btn-sm mx-1" onClick={() => {incrementarItem(item.id)}}>+</button></td>
+                                        <td className="align-middle text-center">${item.precio * item.cantidad}</td>
+                                        <td className="align-middle text-end"><button className="btn bg-secondary-subtle colorVioleta btn-sm" onClick={() => {eliminarProductoDelCarrito(item.id)}}>Eliminar</button></td>
                                     </tr>
                                 ))
                             }
+                            <tr>
+                                <td className="align-middle" colSpan={5}><b>Total a Pagar</b></td>
+                                <td className="align-middle text-center"><b>${sumaProductosCarrito()}</b></td>
+                                <td>&nbsp;</td>
+                            </tr>
                         </tbody>
                     </table>
                 </div>

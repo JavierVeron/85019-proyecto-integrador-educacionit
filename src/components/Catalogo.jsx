@@ -26,13 +26,15 @@ const Catalogo = () => {
     }
 
     return (
-        <div className="container my-5">
-            <div className="row">
-                {
-                    items.map(item => (
-                        <Card key={item.id} item={item} />
-                    ))
-                }
+        <div className="container-fluid bg-light py-5">
+            <div className="container my-5">
+                <div className="row">
+                    {
+                        items.map(item => (
+                            <Card key={item.id} item={item} />
+                        ))
+                    }
+                </div>
             </div>
         </div>
     )
