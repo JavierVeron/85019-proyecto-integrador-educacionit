@@ -1,4 +1,8 @@
-const Card = ({item}) => {    
+const Card = ({item}) => {
+    const agregarProductoAlCarrito = (id) => {
+        console.log("El Producto #" + id + " se agregó al Carrito!");
+    }
+    
     return (
         <div className="col-md-3 mb-4">
             <div className="card">
@@ -7,7 +11,7 @@ const Card = ({item}) => {
                     <p className="card-title">{item.nombre}</p>
                     <h5><b>${item.precio}</b></h5>
                     {item.envio && <span className="badge text-bg-success mb-3">Envío <b>GRATIS</b></span>}
-                    <a href="#" className="btn bg-secondary-subtle colorVioleta btn-lg w-100">Agregar al Carrito</a>
+                    <a href="#" className="btn bg-secondary-subtle colorVioleta btn-lg w-100" onClick={() => {agregarProductoAlCarrito(item.id)}}>Agregar al Carrito</a>
                 </div>
             </div>
         </div>

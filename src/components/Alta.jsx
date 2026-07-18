@@ -12,9 +12,28 @@ const Alta = () => {
     const [detalles, setDetalles] = useState("Con el Samsung TV Q7 podrás mirar tus contenidos favoritos en gran definición. El potente escalado 4K te garantiza una resolución de hasta 4K para los contenidos que más te gustan. Por otro lado, Quantum HDR resalta los detalles y el contraste, para que puedas experimentar toda la potencia en cada imagen.");
     const [foto, setFoto] = useState("https://images.fravega.com/f500/ce1962dac757b80ea11082295a811303.jpg");
     const [envio, setEnvio] = useState(true);
+    const [modoEdicion, setModoEdicion] = useState(false);
+    const [idEdicion, setIdEdicion] = useState(0);
 
     const generarId = () => {
         return (productos.length + 1);
+    }
+
+    const limpiarCampos = () => {
+        setNombre("");
+        setPrecio("");
+        setStock("");
+        setMarca("");
+        setCategoria("");
+        setDetalles("");
+        setFoto("");
+        setEnvio("");
+    }
+
+    const cancelarEdicion = () => {
+        setModoEdicion(false);
+        setIdEdicion(0);
+        limpiarCampos();
     }
 
     const guardarItem = () => {
@@ -24,12 +43,55 @@ const Alta = () => {
         console.log("Se agregó correctamente el Producto #" + id);
     }
 
+    const editarItem = () => {
+        const producto = productos.find(item => item.id == idEdicion);
+        producto.nombre = nombre;
+        producto.precio = precio;
+        producto.stock = stock;
+        producto.marca = marca;
+        producto.categoria = categoria;
+        producto.detalles = detalles;
+        producto.foto = foto;
+        producto.envio = envio === "true" ? true : false;
+        console.log("Se actualizó correctamente el Producto #" + idEdicion);
+        cancelarEdicion();
+    }
+
+    const eliminarItem = (id) => {
+        const productosActualizados = productos.filter(item => item.id != id);
+        setProductos([...productosActualizados]);
+        console.log("Se eliminó correctamente el Producto #" + id);
+    }
+
+    const editarProducto = (id) => {
+        setModoEdicion(true);
+        setIdEdicion(id);
+        const producto = productos.find(item => item.id == id);      
+        setNombre(producto.nombre);
+        setPrecio(producto.precio);
+        setStock(producto.stock);
+        setMarca(producto.marca);
+        setCategoria(producto.categoria);
+        setDetalles(producto.detalles);
+        setFoto(producto.foto);
+        setEnvio(producto.envio);
+    }
+
+    const eliminarProducto = (id) => {
+        const producto = productos.find(item => item.id == id);
+        const respuesta = confirm("Desea eliminar el Producto: " + producto.nombre);
+
+        if (respuesta) {
+            eliminarItem(id);
+        }
+    }
+
     return (
         <>
             <div className="container my-5">
                 <div className="row">
                     <div className="col-md-6 offset-md-3 bg-white p-5">
-                        <h1 className="fw-bold">Alta de Producto</h1>
+                        <h1 className="fw-bold">{modoEdicion ? "Editar" : "Alta de"} Producto</h1>
                         <form>
                             <div className="mb-3">
                                 <label className="form-label">Nombre</label>
@@ -50,10 +112,10 @@ const Alta = () => {
                             <div className="mb-3">
                                 <label className="form-label">Categoría</label>
                                 <select className="form-select" value={categoria} onInput={(e) => {setCategoria(e.target.value)}}>
-                                    <option value="TV">TV</option>
-                                    <option value="Electrodomésticos">Electrodomésticos</option>
-                                    <option value="Deportes">Deportes</option>
-                                    <option value="Herramientas">Herramientas</option>
+                                    <option value="tv">TV</option>
+                                    <option value="electrodomesticos">Electrodomésticos</option>
+                                    <option value="deportes">Deportes</option>
+                                    <option value="herramientas">Herramientas</option>
                                 </select>
                             </div>
                             <div className="mb-3">
@@ -71,7 +133,7 @@ const Alta = () => {
                                     <option value="false">No</option>
                                 </select>
                             </div>
-                            <button type="button" className="btn btn-primary" onClick={guardarItem}>Guardar</button>
+                            <button type="button" className={`btn ${modoEdicion ? "btn-warning" : "btn-primary"}`} onClick={modoEdicion ?editarItem : guardarItem}>{modoEdicion ? "Editar" : "Guardar"}</button> {modoEdicion && <button className="btn btn-danger" onClick={cancelarEdicion}>Cancelar</button>}
                         </form>
                     </div>
                 </div>
@@ -97,22 +159,24 @@ const Alta = () => {
                                     <th scope="col" className="text-center">Stock</th>
                                     <th scope="col" className="text-center">Marca</th>
                                     <th scope="col" className="text-center">Categoría</th>
-                                    <th scope="col" className="text-center">Detalles</th>
+                                    {/* <th scope="col" className="text-center">Detalles</th> */}
                                     <th scope="col" className="text-center">Envío Gratis</th>
+                                    <th scope="col" className="text-center"></th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {
                                     productos.map(item => (
-                                        <tr key={item.id}>
+                                        <tr key={item.id} className={`${item.id == idEdicion ? "table-active" : ""}`}>
                                             <td><img src={item.foto} alt={item.nombre} width={80} /></td>
                                             <td className="align-middle fw-light">{item.nombre}</td>
-                                            <td className="align-middle text-center fw-light">{item.precio}</td>
+                                            <td className="align-middle text-center fw-light">${item.precio}</td>
                                             <td className="align-middle text-center fw-light">{item.stock}</td>
                                             <td className="align-middle text-center fw-light">{item.marca}</td>
                                             <td className="align-middle text-center fw-light">{item.categoria}</td>
-                                            <td className="align-middle fw-light">{item.detalles}</td>
+                                            {/* <td className="align-middle fw-light">{item.detalles}</td> */}
                                             <td className="align-middle text-center fw-light">{item.envio ? <b>Sí</b> : <span>No</span>}</td>
+                                            <td className="align-middle text-center"><button className="btn btn-warning btn-sm me-2" onClick={() => {editarProducto(item.id)}}>Editar</button><button className="btn btn-danger btn-sm" disabled={modoEdicion ? true : false} onClick={() => {eliminarProducto(item.id)}}>Eliminar</button></td>
                                         </tr>
                                     ))
                                 }
