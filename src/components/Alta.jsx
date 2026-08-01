@@ -1,7 +1,10 @@
-import { useState } from "react"
+import { useContext, useState } from "react"
 import productosJSON from "../assets/productos.json"
+import { ModalContext } from "./Context/ModalContext"
 
 const Alta = () => {
+    const { mostrarModal } = useContext(ModalContext);
+
     //const [productos, setProductos] = useState([]); // Inicialmente tengo un array de 0 productos
     const [productos, setProductos] = useState(productosJSON); // Inicialmente tengo un array de 12 productos
     const [nombre, setNombre] = useState("Smart TV Samsung 85” QLED 4K Q7 Tizen OS");
@@ -40,7 +43,7 @@ const Alta = () => {
         const id = generarId(); // Generar un id autoincremental
         const producto = {id, nombre, precio, stock, marca, categoria, detalles, foto, envio:(envio === "true" ? true : false)};
         setProductos([...productos, producto]); // Pisar mi estado Producto, con un nuevo Array que tiene los 12 productos originales + nuevo Producto creado
-        console.log("Se agregó correctamente el Producto #" + id);
+        mostrarModal("Se agregó correctamente el Producto #" + id, null, "Producto Guardado");
     }
 
     const editarItem = () => {
@@ -53,14 +56,14 @@ const Alta = () => {
         producto.detalles = detalles;
         producto.foto = foto;
         producto.envio = envio === "true" ? true : false;
-        console.log("Se actualizó correctamente el Producto #" + idEdicion);
+        mostrarModal("Se actualizó correctamente el Producto #" + idEdicion, null, "Producto Actualizado");
         cancelarEdicion();
     }
 
     const eliminarItem = (id) => {
         const productosActualizados = productos.filter(item => item.id != id);
         setProductos([...productosActualizados]);
-        console.log("Se eliminó correctamente el Producto #" + id);
+        mostrarModal("Se eliminó correctamente el Producto #" + id, null, "Producto Eliminado");
     }
 
     const editarProducto = (id) => {
@@ -79,11 +82,7 @@ const Alta = () => {
 
     const eliminarProducto = (id) => {
         const producto = productos.find(item => item.id == id);
-        const respuesta = confirm("Desea eliminar el Producto: " + producto.nombre);
-
-        if (respuesta) {
-            eliminarItem(id);
-        }
+        mostrarModal(`¿Desea eliminar el Producto: ${producto.nombre}?`, () => eliminarItem(id), "Eliminar Producto");
     }
 
     return (

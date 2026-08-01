@@ -1,38 +1,26 @@
-import { useContext, useState } from "react"
-import { CartContext } from "./Context/CartContext";
+import { useState } from "react"
+import { useDispatch, useSelector } from "react-redux";
+import { GENERAR_PEDIDO_CARRITO_ACTION } from "./Redux/actions/CartActions";
 import { Link } from "react-router-dom";
 import CarritoVacio from "./CarritoVacio";
 
 const Checkout = () => {
-    const {carrito, totalProductosCarrito, sumaProductosCarrito, vaciarCarrito, generarPedidoCarrito} = useContext(CartContext);
+    const dispatch = useDispatch();
+    const {carrito, total, suma, pedidoRealizado, pedidoError} = useSelector(state => state.carrito);
     const [nombre, setNombre] = useState("");
     const [email, setEmail] = useState("");
     const [celular, setCelular] = useState("");
-    const [pedidoOK, setPedidoOK] = useState(false);
-    const [pedidoError, setPedidoError] = useState(false);
 
-    const generarPedido = async () => {
-        try {
-            const comprador = {nombre, email, celular};
-            const productos = carrito.map(item => ({id:item.id, nombre:item.nombre, precioUnitario:item.precio, cantidad:item.cantidad, precioTotal:(item.precio*item.cantidad)}));
-            const fecha = new Date();
-            const fechaActual = `${fecha.getDate()}-${fecha.getMonth()+1}-${fecha.getFullYear()} ${fecha.getHours()}:${fecha.getMinutes()}:${fecha.getSeconds()}`; // Formato: DD-MM-YYYY HH:MM:SS
-            const pedido = {comprador, productos, total:sumaProductosCarrito(), fecha:fechaActual};
-            const respuesta = await generarPedidoCarrito(pedido);
-    
-            if (respuesta.status == 201) {
-                vaciarCarrito();
-                setPedidoOK(true);
-                console.info("Su pedido fue realizado con éxito!");
-            } else {
-                setPedidoError(true);
-            }
-        } catch (error) {
-            setPedidoError(true);
-        }
+    const generarPedido = () => {
+        const comprador = {nombre, email, celular};
+        const productos = carrito.map(item => ({id:item.id, nombre:item.nombre, precioUnitario:item.precio, cantidad:item.cantidad, precioTotal:(item.precio*item.cantidad)}));
+        const fecha = new Date();
+        const fechaActual = `${fecha.getDate()}-${fecha.getMonth()+1}-${fecha.getFullYear()} ${fecha.getHours()}:${fecha.getMinutes()}:${fecha.getSeconds()}`; // Formato: DD-MM-YYYY HH:MM:SS
+        const pedido = {comprador, productos, total:suma, fecha:fechaActual};
+        dispatch(GENERAR_PEDIDO_CARRITO_ACTION(pedido));
     }
 
-    if (pedidoOK) {
+    if (pedidoRealizado) {
         return (
             <div className="container my-5">
                 <div className="row">
@@ -62,7 +50,7 @@ const Checkout = () => {
         )
     }
 
-    if (totalProductosCarrito() == 0) {
+    if (total == 0) {
         return (
             <CarritoVacio />
         )
@@ -113,7 +101,7 @@ const Checkout = () => {
                             }
                             <tr>
                                 <td className="align-middle" colSpan={4}><b>Total a Pagar</b></td>
-                                <td className="align-middle text-center"><b>${sumaProductosCarrito()}</b></td>
+                                <td className="align-middle text-center"><b>${suma}</b></td>
                             </tr>
                         </tbody>
                     </table>

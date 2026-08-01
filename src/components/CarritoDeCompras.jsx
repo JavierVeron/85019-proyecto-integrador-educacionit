@@ -1,13 +1,13 @@
-import { useContext } from "react";
-import productos from "../assets/productos.json"
-import { CartContext } from "./Context/CartContext";
+import { useDispatch, useSelector } from "react-redux";
+import { DECREMENTAR_ITEM_ACTION, ELIMINAR_PRODUCTO_CARRITO_ACTION, INCREMENTAR_ITEM_ACTION, VACIAR_CARRITO_ACTION } from "./Redux/actions/CartActions";
 import { Link } from "react-router-dom";
 import CarritoVacio from "./CarritoVacio";
 
 const CarritoDeCompras = () => {
-    const {carrito, vaciarCarrito, eliminarProductoDelCarrito, totalProductosCarrito, sumaProductosCarrito, incrementarItem, decrementarItem} = useContext(CartContext);
+    const dispatch = useDispatch();
+    const {carrito, total, suma} = useSelector(state => state.carrito);
 
-    if (totalProductosCarrito() == 0) {
+    if (total == 0) {
         return (
             <CarritoVacio />
         )
@@ -26,7 +26,7 @@ const CarritoDeCompras = () => {
                                 <th scope="col" className="text-center">Precio U.</th>
                                 <th scope="col" className="text-center">Cantidad</th>
                                 <th scope="col" className="text-center">Precio</th>
-                                <th scope="col" className="text-end"><button className="btn bg-secondary-subtle colorVioleta btn-sm" onClick={vaciarCarrito}>Vaciar Carrito</button></th>
+                                <th scope="col" className="text-end"><button className="btn bg-secondary-subtle colorVioleta btn-sm" onClick={() => {dispatch(VACIAR_CARRITO_ACTION)}}>Vaciar Carrito</button></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -37,15 +37,15 @@ const CarritoDeCompras = () => {
                                         <td className="align-middle">{item.nombre}</td>
                                         <td className="align-middle text-center">{item.marca}</td>
                                         <td className="align-middle text-center">${item.precio}</td>
-                                        <td className="align-middle text-center"><button className="btn bg-secondary-subtle colorVioleta btn-sm mx-1" onClick={() => {decrementarItem(item.id)}}>-</button>{item.cantidad}<button className="btn bg-secondary-subtle colorVioleta btn-sm mx-1" onClick={() => {incrementarItem(item.id)}}>+</button></td>
+                                        <td className="align-middle text-center"><button className="btn bg-secondary-subtle colorVioleta btn-sm mx-1" onClick={() => {dispatch(DECREMENTAR_ITEM_ACTION(item.id))}}>-</button>{item.cantidad}<button className="btn bg-secondary-subtle colorVioleta btn-sm mx-1" onClick={() => {dispatch(INCREMENTAR_ITEM_ACTION(item.id))}}>+</button></td>
                                         <td className="align-middle text-center">${item.precio * item.cantidad}</td>
-                                        <td className="align-middle text-end"><button className="btn bg-secondary-subtle colorVioleta btn-sm" onClick={() => {eliminarProductoDelCarrito(item.id)}}>Eliminar</button></td>
+                                        <td className="align-middle text-end"><button className="btn bg-secondary-subtle colorVioleta btn-sm" onClick={() => {dispatch(ELIMINAR_PRODUCTO_CARRITO_ACTION(item.id))}}>Eliminar</button></td>
                                     </tr>
                                 ))
                             }
                             <tr>
                                 <td className="align-middle" colSpan={5}><b>Total a Pagar</b></td>
-                                <td className="align-middle text-center"><b>${sumaProductosCarrito()}</b></td>
+                                <td className="align-middle text-center"><b>${suma}</b></td>
                                 <td className="align-middle text-end"><Link to={"/checkout"} className="btn bg-secondary-subtle colorVioleta btn-sm">Terminar Compra</Link></td>
                             </tr>
                         </tbody>

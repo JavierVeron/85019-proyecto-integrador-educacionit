@@ -1,10 +1,10 @@
-import { useContext, useEffect, useState } from "react"
+import { useEffect, useState } from "react"
 import { useParams } from "react-router-dom";
-import { CartContext } from "./Context/CartContext";
+import { useSelector } from "react-redux";
 import Card from "./Card"
 
 const Catalogo = () => {
-    const {productos} = useContext(CartContext);
+    const productos = useSelector(state => state.productos.productos);
     const [items, setItems] = useState([]);
     const {categoria} = useParams();
 

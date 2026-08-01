@@ -1,9 +1,8 @@
-import { useContext } from "react"
+import { useSelector } from "react-redux"
 import { NavLink } from "react-router-dom"
-import { CartContext } from "./Context/CartContext"
 
 const NavBar = () => {
-    const {totalProductosCarrito} = useContext(CartContext);
+    const total = useSelector(state => state.carrito.total);
 
     return (
         <div className="container">
@@ -27,7 +26,7 @@ const NavBar = () => {
                         </li>
                         <li className="nav-item">
                             <NavLink to={"/carrito"} className="nav-link text-black position-relative">
-                                <i className="bi bi-cart"></i>{totalProductosCarrito() > 0 ? <span className="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">{totalProductosCarrito()}</span> : ""}
+                                <i className="bi bi-cart"></i>{total > 0 ? <span className="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">{total}</span> : ""}
                             </NavLink>
                         </li>
                     </ul>
