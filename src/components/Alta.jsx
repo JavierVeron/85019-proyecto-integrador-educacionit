@@ -1,12 +1,13 @@
 import { useContext, useState } from "react"
-import productosJSON from "../assets/productos.json"
+import { useDispatch, useSelector } from "react-redux"
 import { ModalContext } from "./Context/ModalContext"
+import { EDITAR_ITEM_ACTION, ELIMINAR_ITEM_ACTION, GUARDAR_ITEM_ACTION } from "./Redux/actions/ProductActions"
 
 const Alta = () => {
     const { mostrarModal } = useContext(ModalContext);
+    const dispatch = useDispatch();
 
-    //const [productos, setProductos] = useState([]); // Inicialmente tengo un array de 0 productos
-    const [productos, setProductos] = useState(productosJSON); // Inicialmente tengo un array de 12 productos
+    const productos = useSelector(state => state.productos.productos);
     const [nombre, setNombre] = useState("Smart TV Samsung 85” QLED 4K Q7 Tizen OS");
     const [precio, setPrecio] = useState(3499999);
     const [stock, setStock] = useState(2);
@@ -17,10 +18,6 @@ const Alta = () => {
     const [envio, setEnvio] = useState(true);
     const [modoEdicion, setModoEdicion] = useState(false);
     const [idEdicion, setIdEdicion] = useState(0);
-
-    const generarId = () => {
-        return (productos.length + 1);
-    }
 
     const limpiarCampos = () => {
         setNombre("");
@@ -40,30 +37,19 @@ const Alta = () => {
     }
 
     const guardarItem = () => {
-        const id = generarId(); // Generar un id autoincremental
-        const producto = {id, nombre, precio, stock, marca, categoria, detalles, foto, envio:(envio === "true" ? true : false)};
-        setProductos([...productos, producto]); // Pisar mi estado Producto, con un nuevo Array que tiene los 12 productos originales + nuevo Producto creado
-        mostrarModal("Se agregó correctamente el Producto #" + id, null, "Producto Guardado");
+        const producto = {nombre, precio, stock, marca, categoria, detalles, foto, envio:(envio === "true" ? true : false)};
+        dispatch(GUARDAR_ITEM_ACTION(producto));
+        limpiarCampos();
     }
 
     const editarItem = () => {
-        const producto = productos.find(item => item.id == idEdicion);
-        producto.nombre = nombre;
-        producto.precio = precio;
-        producto.stock = stock;
-        producto.marca = marca;
-        producto.categoria = categoria;
-        producto.detalles = detalles;
-        producto.foto = foto;
-        producto.envio = envio === "true" ? true : false;
-        mostrarModal("Se actualizó correctamente el Producto #" + idEdicion, null, "Producto Actualizado");
+        const producto = {id:idEdicion, nombre, precio, stock, marca, categoria, detalles, foto, envio:(envio === "true" ? true : false)};
+        dispatch(EDITAR_ITEM_ACTION(producto));
         cancelarEdicion();
     }
 
     const eliminarItem = (id) => {
-        const productosActualizados = productos.filter(item => item.id != id);
-        setProductos([...productosActualizados]);
-        mostrarModal("Se eliminó correctamente el Producto #" + id, null, "Producto Eliminado");
+        dispatch(ELIMINAR_ITEM_ACTION(id));
     }
 
     const editarProducto = (id) => {

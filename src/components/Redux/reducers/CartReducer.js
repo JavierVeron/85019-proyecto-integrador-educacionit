@@ -1,17 +1,29 @@
 import { AGREGAR_PRODUCTO_CARRITO_CONFIRMADO, DECREMENTAR_ITEM, ELIMINAR_PRODUCTO_CARRITO, GENERAR_PEDIDO_CARRITO_ERROR, GENERAR_PEDIDO_CARRITO_EXITO, INCREMENTAR_ITEM, VACIAR_CARRITO } from "../types/CartTypes";
 
-const initialState = {
-    carrito:[],
-    total:0,
-    suma:0,
-    pedidoRealizado:false,
-    pedidoError:false
-}
+const CART_STORAGE_KEY = "carrito";
 
 const calcularTotales = (carrito) => ({
     total: carrito.reduce((acum, item) => acum + item.cantidad, 0),
     suma: carrito.reduce((acum, item) => acum + item.precio * item.cantidad, 0)
 })
+
+const cargarCarritoGuardado = () => {
+    try {
+        const carritoGuardado = localStorage.getItem(CART_STORAGE_KEY);
+        return carritoGuardado ? JSON.parse(carritoGuardado) : [];
+    } catch {
+        return [];
+    }
+}
+
+const carritoInicial = cargarCarritoGuardado();
+
+const initialState = {
+    carrito: carritoInicial,
+    ...calcularTotales(carritoInicial),
+    pedidoRealizado:false,
+    pedidoError:false
+}
 
 const CartReducer = (state = initialState, action) => {
     switch(action.type) {

@@ -57,7 +57,7 @@ function* agregarProductoAlCarritoSaga(action) {
 
     if (producto) {
         yield put(AGREGAR_PRODUCTO_CARRITO_CONFIRMADO_ACTION(producto));
-        modalService.mostrarModal("Se agregó correctamente el Producto \"" + producto.nombre + "\" al Carrito!", null, "Carrito");
+        /* modalService.mostrarModal("Se agregó correctamente el Producto \"" + producto.nombre + "\" al Carrito!", null, "Carrito"); */
     }
 }
 
