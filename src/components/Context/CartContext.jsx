@@ -58,6 +58,10 @@ const CartContextProvider = ({children}) => {
         }
     }
 
+    const generarPedidoCarrito = async (pedido) => {
+        return await mockAPI.post("/pedidos", pedido);
+    }
+
     const totalProductosCarrito = () => {
         return carrito.reduce((acum, item) => acum += item.cantidad, 0)
     }
@@ -66,7 +70,7 @@ const CartContextProvider = ({children}) => {
         return carrito.reduce((acum, item) => acum += item.precio * item.cantidad, 0)
     }
 
-    return <CartContext.Provider value={{productos, carrito, agregarProductoAlCarrito, eliminarProductoDelCarrito, vaciarCarrito, totalProductosCarrito, sumaProductosCarrito, incrementarItem, decrementarItem}}>
+    return <CartContext.Provider value={{productos, carrito, agregarProductoAlCarrito, eliminarProductoDelCarrito, vaciarCarrito, totalProductosCarrito, sumaProductosCarrito, incrementarItem, decrementarItem, generarPedidoCarrito}}>
         {children}
     </CartContext.Provider>
 }
